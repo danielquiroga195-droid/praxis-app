@@ -1,130 +1,197 @@
-<div class="dashboard-wrapper">
-  <div class="app-container">
-    <!-- Columna Principal -->
-    <main class="main-board">
-      <header class="top-header">
-        <div class="brand-box">
-          <h1>PRAXIS</h1>
-          <p class="slogan">“Del pensar al hacer, de ley vas a aprender”</p>
+<div class="course-shell">
+  <!-- Barra superior del curso -->
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="logo-box">P</div>
+      <div>
+        <div class="course-tag">{{ courseInfo.code }} · {{ courseInfo.cycle }} · {{ courseInfo.period }}</div>
+        <h1 class="course-title">{{ courseInfo.courseTitle }}</h1>
+      </div>
+    </div>
+
+    <div class="user-hud">
+      <div class="hud-pill">
+        <span>👤 {{ username }}</span>
+      </div>
+      <div class="hud-pill xp-pill">
+        <span>⚡ {{ totalXp }} / {{ maxXp }} XP</span>
+      </div>
+      <div class="hud-pill level-pill">
+        <span>🏆 {{ levelTitle }}</span>
+      </div>
+      <button class="btn-outline" type="button" (click)="resetDemo()">Reiniciar</button>
+      <button class="btn-dark" type="button" (click)="logout()">Salir</button>
+    </div>
+  </header>
+
+  <!-- Barra de progreso de las 7 semanas -->
+  <section class="progress-banner">
+    <div class="progress-meta">
+      <span>Avance del curso (Semanas 1 a 7): <strong>{{ completedWeeks.length }} / {{ weeklyMissions.length }}</strong> completadas</span>
+      <span><strong>{{ progressPercent }}%</strong></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" [style.width.%]="progressPercent"></div>
+    </div>
+  </section>
+
+  <!-- Navegación: Inicio + 7 Semanas -->
+  <nav class="week-nav" aria-label="Navegación del curso por semanas">
+    <button
+      *ngFor="let mod of modules"
+      type="button"
+      class="nav-tab"
+      [class.active]="activeSectionId === mod.id"
+      [class.done]="mod.weekNumber !== null && isCompleted(mod.id)"
+      (click)="selectSection(mod.id)">
+      <span class="tab-label">{{ mod.navLabel }}</span>
+      <span class="tab-badge" *ngIf="mod.weekNumber !== null">
+        {{ isCompleted(mod.id) ? '✓' : '+150' }}
+      </span>
+    </button>
+  </nav>
+
+  <!-- CONTENIDO DE INICIO -->
+  <main class="content-grid" *ngIf="activeSectionId === 'inicio'">
+    <div class="main-col">
+      <!-- Accesos rápidos del curso -->
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-yellow">INICIO DEL CURSO</span>
+          <h2>Recursos y Estructura General</h2>
         </div>
-        <div class="top-progress">
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill" [style.width.%]="progressPercent"></div>
+        <p class="lead-text">
+          Carrera: <strong>{{ courseInfo.career }}</strong> · Docentes: <strong>{{ courseInfo.teachers }}</strong>
+        </p>
+
+        <div class="resources-grid">
+          <div class="resource-item" *ngFor="let res of courseInfo.resources">
+            <div class="resource-title">{{ res.label }}</div>
+            <p class="resource-desc">{{ res.detail }}</p>
           </div>
-          <span class="progress-label">{{ progressPercent }}%</span>
         </div>
-      </header>
+      </div>
 
-      <!-- Camino de Investigación -->
-      <section class="card road-card">
-        <div class="card-dark-banner">TU ANTEPROYECTO</div>
-        <h2 class="section-title">CAMINO DE INVESTIGACIÓN</h2>
-
-        <div class="roadmap">
-          <div
-            class="node-item"
-            *ngFor="let m of missions; let i = index"
-            [class.completed]="isDone(m.id)"
-            [class.active]="isNext(i)"
-            (click)="openMission(m)"
-          >
-            <span class="node-status-tag">{{ isDone(m.id) ? 'VICTORY' : '' }}</span>
-            <div class="node-circle">{{ getNodeIcon(i) }}</div>
-            <span class="node-title">{{ m.shortTitle }}</span>
-          </div>
+      <!-- Presentación de la docente -->
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-blue">PRESENTACIÓN DOCENTE</span>
+          <h2>Conoce a tu Docente</h2>
         </div>
-      </section>
-
-      <!-- Barra inferior de dominio -->
-      <section class="card bottom-wave-card">
-        <div class="wave-bar-wrapper">
-          <div class="wave-fill" [style.width.%]="progressPercent"></div>
+        <div class="bio-list">
+          <p *ngFor="let line of courseInfo.teacherBio">{{ line }}</p>
         </div>
-        <span class="wave-percent">{{ progressPercent }}%</span>
-      </section>
-    </main>
+      </div>
+    </div>
 
-    <!-- Panel Lateral Derecho -->
-    <aside class="sidebar">
-      <section class="card profile-card">
-        <div class="card-dark-banner">RECOMPENSAS Y PERFIL</div>
-        <div class="user-info">
-          <div class="avatar">👤</div>
+    <!-- Columna derecha: Rúbrica de evaluación por parciales -->
+    <aside class="side-col">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-pink">RÚBRICA</span>
+          <h2>Evaluación por Resultados de Aprendizaje</h2>
+        </div>
+        <p class="small-note">
+          Cada parcial se califica sobre 100 puntos y aporta <strong>33.33%</strong> al total (100%).
+        </p>
+
+        <div class="table-wrap">
+          <table class="rubric-table">
+            <thead>
+              <tr>
+                <th>Parcial</th>
+                <th>Gestión 1</th>
+                <th>Gestión 2</th>
+                <th>Pruebas</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of courseInfo.rubricRows">
+                <td><strong>{{ row.partial }}</strong></td>
+                <td>{{ row.mgmt1 }}</td>
+                <td>{{ row.mgmt2 }}</td>
+                <td>{{ row.tests }}</td>
+                <td><span class="weight-chip">{{ row.totalWeight }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tip-box">
+          <strong>Ruta recomendada:</strong> Selecciona <strong>Semana 1</strong> en la barra superior para avanzar en orden hasta la <strong>Semana 7</strong> y completar el reto de cada semana.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- CONTENIDO DE CADA SEMANA (SEMANAS 1 A 7) -->
+  <main class="content-grid" *ngIf="activeSectionId !== 'inicio'">
+    <div class="main-col">
+      <div class="card">
+        <div class="card-header-row">
           <div>
-            <h3>{{ username }}</h3>
-            <small>Estudiante PIS I</small>
+            <span class="badge-yellow">{{ currentModule.unitLabel }}</span>
+            <h2 class="week-heading">{{ currentModule.navLabel }}: {{ currentModule.title }}</h2>
           </div>
-          <button class="btn-switch-user" type="button" (click)="logout()">Cerrar sesión</button>
+          <span class="xp-badge" [class.completed]="isCompleted(currentModule.id)">
+            {{ isCompleted(currentModule.id) ? '✓ COMPLETADA (+150 XP)' : '+150 XP' }}
+          </span>
         </div>
 
-        <ul class="stats-list">
-          <li>
-            <span class="badge-icon yellow">★</span>
-            <div>
-              <strong>Puntos: <span>{{ totalXp }}</span> XP</strong>
-              <small>Yellow Neon</small>
-            </div>
-          </li>
-          <li>
-            <span class="badge-icon purple">♛</span>
-            <div>
-              <strong>{{ levelTitle }}</strong>
-              <small>Purple Gamified</small>
-            </div>
-          </li>
-          <li>
-            <span class="badge-icon green">🏅</span>
-            <div>
-              <strong>Medallas: <span>{{ completedIds.length }}</span> / {{ missions.length }}</strong>
-              <small>Verde Victoria</small>
-            </div>
-          </li>
-        </ul>
-      </section>
+        <div class="two-cols">
+          <div class="info-box">
+            <h3>Objetivos de la semana</h3>
+            <ul>
+              <li *ngFor="let obj of currentModule.objectives">{{ obj }}</li>
+            </ul>
+          </div>
 
-      <section class="card missions-card">
-        <div class="card-dark-banner">MISIONES ACTIVAS</div>
-        <div class="missions-list">
+          <div class="info-box">
+            <h3>Contenidos del PEA / PDF</h3>
+            <ul>
+              <li *ngFor="let item of currentModule.contents">{{ item }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="activity-box">
+          <h3>Actividad a realizar</h3>
+          <p>{{ currentModule.activitySummary }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reto semanal interactivo -->
+    <aside class="side-col">
+      <div class="card challenge-card">
+        <div class="card-header">
+          <span class="badge-blue">RETO SEMANAL</span>
+          <h2>Comprobación de Aprendizaje</h2>
+        </div>
+
+        <p class="question-text">{{ currentModule.question }}</p>
+
+        <div class="options-list">
           <button
-            class="mission-btn"
-            *ngFor="let m of missions"
-            [class.done]="isDone(m.id)"
-            (click)="openMission(m)"
-          >
-            <div class="mission-btn-header">
-              <span>{{ m.missionName }}</span>
-              <span>{{ isDone(m.id) ? '✅' : '(' + m.xp + ' XP)' }}</span>
-            </div>
-            <div class="mini-bar"><div class="mini-bar-fill"></div></div>
+            *ngFor="let opt of currentModule.options; let idx = index"
+            type="button"
+            class="option-btn"
+            [class.selected]="selectedOptionIndex === idx"
+            (click)="submitAnswer(idx)">
+            <span class="opt-letter">{{ ['A', 'B', 'C'][idx] || (idx + 1) }}</span>
+            <span>{{ opt }}</span>
           </button>
         </div>
-        <button class="btn-reset" type="button" (click)="resetDemo()">Reiniciar Progreso</button>
-      </section>
-    </aside>
-  </div>
 
-  <!-- Modal Interactivo de Misión -->
-  <div class="modal-overlay show" *ngIf="selectedMission">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="xp-tag">+{{ selectedMission.xp }} XP</span>
-        <button class="close-modal" type="button" (click)="closeModal()">✕</button>
+        <div
+          *ngIf="feedbackMessage"
+          class="feedback-box"
+          [class.ok]="feedbackSuccess"
+          [class.err]="!feedbackSuccess">
+          {{ feedbackMessage }}
+        </div>
       </div>
-      <small class="unit-badge">{{ selectedMission.unit }}</small>
-      <h3>{{ selectedMission.shortTitle }}: {{ selectedMission.missionName }}</h3>
-      <p class="modal-question">{{ selectedMission.question }}</p>
-      <div class="options-container">
-        <button
-          class="option-btn"
-          *ngFor="let opt of selectedMission.options; let idx = index"
-          (click)="checkAnswer(idx)"
-        >
-          {{ opt }}
-        </button>
-      </div>
-      <p class="feedback-msg" [style.color]="feedbackSuccess ? '#00b894' : '#ff7675'">
-        {{ modalFeedback }}
-      </p>
-    </div>
-  </div>
+    </aside>
+  </main>
 </div>

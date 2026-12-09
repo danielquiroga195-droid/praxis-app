@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { PraxisService } from '../../services/praxis';
-import { Mission } from '../../models/mission.model';
+import { CourseInfoData, CourseSectionId, WeeklyModule } from '../../models/mission.model';
 
 @Component({
   selector: 'app-dashboard',
@@ -13,86 +13,88 @@ import { Mission } from '../../models/mission.model';
 })
 export class DashboardComponent {
   username = '';
-  missions: Mission[] = [];
-  completedIds: number[] = [];
+  courseInfo: CourseInfoData;
+  modules: WeeklyModule[] = [];
+  activeSectionId: CourseSectionId = 'inicio';
+  completedWeeks: CourseSectionId[] = [];
 
-  selectedMission: Mission | null = null;
-  modalFeedback = '';
+  selectedOptionIndex: number | null = null;
+  feedbackMessage = '';
   feedbackSuccess = false;
 
   constructor(private praxisService: PraxisService, private router: Router) {
     const active = this.praxisService.getActiveUsername();
     if (!active) {
       this.router.navigate(['/login']);
-      return;
     }
-    this.username = active;
-    this.missions = this.praxisService.missions;
+
+    this.username = active || 'Estudiante';
+    this.courseInfo = this.praxisService.courseInfo;
+    this.modules = this.praxisService.modules;
     this.refreshState();
   }
 
-  refreshState(): void {
-    this.completedIds = this.praxisService.getCompletedMissions();
+  get weeklyMissions(): WeeklyModule[] {
+    return this.modules.filter((m) => m.weekNumber !== null);
+  }
+
+  get currentModule(): WeeklyModule {
+    return this.modules.find((m) => m.id === this.activeSectionId) || this.modules[0];
   }
 
   get totalXp(): number {
-    return this.completedIds.length * 200;
+    return this.completedWeeks.length * 150;
+  }
+
+  get maxXp(): number {
+    return this.weeklyMissions.length * 150;
   }
 
   get progressPercent(): number {
-    return Math.round((this.completedIds.length / this.missions.length) * 100);
+    if (!this.weeklyMissions.length) return 0;
+    return Math.round((this.completedWeeks.length / this.weeklyMissions.length) * 100);
   }
 
   get levelTitle(): string {
     return this.praxisService.getLevelTitle(this.totalXp);
   }
 
-  isDone(id: number): boolean {
-    return this.completedIds.includes(id);
+  refreshState(): void {
+    this.completedWeeks = this.praxisService.getCompletedWeeks();
   }
 
-  isNext(index: number): boolean {
-    const m = this.missions[index];
-    if (this.isDone(m.id)) return false;
-    return index === 0 || this.isDone(this.missions[index - 1].id);
-  }
-
-  getNodeIcon(index: number): string {
-    const m = this.missions[index];
-    if (this.isDone(m.id)) return '✓';
-    if (this.isNext(index)) return '⚡';
-    if (m.id === this.missions.length) return '🎁';
-    return '🔒';
-  }
-
-  openMission(mission: Mission): void {
-    this.selectedMission = mission;
-    this.modalFeedback = '';
+  selectSection(id: CourseSectionId): void {
+    this.activeSectionId = id;
+    this.selectedOptionIndex = null;
+    this.feedbackMessage = '';
     this.feedbackSuccess = false;
   }
 
-  closeModal(): void {
-    this.selectedMission = null;
+  isCompleted(id: CourseSectionId): boolean {
+    return this.completedWeeks.includes(id);
   }
 
-  checkAnswer(optionIndex: number): void {
-    if (!this.selectedMission) return;
+  submitAnswer(optionIndex: number): void {
+    const mod = this.currentModule;
+    if (mod.weekNumber === null) return;
 
-    if (optionIndex === this.selectedMission.correctIndex) {
+    this.selectedOptionIndex = optionIndex;
+
+    if (optionIndex === mod.correctIndex) {
       this.feedbackSuccess = true;
-      this.modalFeedback = `¡Correcto! Has desbloqueado +${this.selectedMission.xp} XP y tu medalla de avance.`;
-      this.praxisService.completeMission(this.selectedMission.id);
+      this.feedbackMessage = `¡Excelente! Completaste ${mod.navLabel} y sumaste +${mod.xpReward} XP.`;
+      this.praxisService.completeWeek(mod.id);
       this.refreshState();
-
-      setTimeout(() => this.closeModal(), 900);
     } else {
       this.feedbackSuccess = false;
-      this.modalFeedback = 'Respuesta incorrecta. Revisa los contenidos del PEA e inténtalo de nuevo.';
+      this.feedbackMessage = 'Aún no coincide. Revisa los objetivos y contenidos de la semana e inténtalo de nuevo.';
     }
   }
 
   resetDemo(): void {
     this.praxisService.resetProgress();
+    this.selectedOptionIndex = null;
+    this.feedbackMessage = '';
     this.refreshState();
   }
 
