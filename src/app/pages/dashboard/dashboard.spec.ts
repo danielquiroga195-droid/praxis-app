@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { PraxisService } from '../../services/praxis.service';
+import { PraxisService } from '../../services/praxis';
 import { Mission } from '../../models/mission.model';
 
 @Component({
