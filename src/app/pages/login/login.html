@@ -1,0 +1,70 @@
+<div class="login-body">
+  <div class="login-wrapper">
+    <div class="login-brand">
+      <h1>PRAXIS</h1>
+      <p class="slogan">“Del pensar al hacer, de ley vas a aprender”</p>
+    </div>
+
+    <section class="card login-card">
+      <div class="card-dark-banner">ACCESO AL MÓDULO PIS I</div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab" [class.active]="authMode === 'login'" (click)="switchMode('login')">
+          Iniciar Sesión
+        </button>
+        <button type="button" class="auth-tab" [class.active]="authMode === 'register'" (click)="switchMode('register')">
+          Crear Cuenta
+        </button>
+      </div>
+
+      <form class="auth-form" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="usernameInput">Usuario</label>
+          <input
+            id="usernameInput"
+            name="username"
+            type="text"
+            [(ngModel)]="username"
+            [class.input-error]="userError"
+            placeholder="Ej: dan_quiroga (mín. 3 caracteres)"
+          />
+          <small class="field-error">{{ userError }}</small>
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput">Contraseña</label>
+          <input
+            id="passwordInput"
+            name="password"
+            type="password"
+            [(ngModel)]="password"
+            [class.input-error]="passError"
+            placeholder="Mínimo 4 caracteres"
+          />
+          <small class="field-error">{{ passError }}</small>
+        </div>
+
+        <div class="form-group" *ngIf="authMode === 'register'">
+          <label for="confirmPasswordInput">Confirmar Contraseña</label>
+          <input
+            id="confirmPasswordInput"
+            name="confirmPassword"
+            type="password"
+            [(ngModel)]="confirmPassword"
+            [class.input-error]="confirmError"
+            placeholder="Repite tu contraseña"
+          />
+          <small class="field-error">{{ confirmError }}</small>
+        </div>
+
+        <div *ngIf="alertMessage" class="alert-box" [ngClass]="alertType === 'success' ? 'alert-success' : 'alert-error'">
+          {{ alertMessage }}
+        </div>
+
+        <button type="submit" class="btn-primary-auth">
+          {{ authMode === 'login' ? 'Entrar a PRAXIS' : 'Crear Cuenta y Entrar' }}
+        </button>
+      </form>
+    </section>
+  </div>
+</div>

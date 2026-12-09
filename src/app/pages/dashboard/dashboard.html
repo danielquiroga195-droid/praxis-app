@@ -1,0 +1,130 @@
+<div class="dashboard-wrapper">
+  <div class="app-container">
+    <!-- Columna Principal -->
+    <main class="main-board">
+      <header class="top-header">
+        <div class="brand-box">
+          <h1>PRAXIS</h1>
+          <p class="slogan">“Del pensar al hacer, de ley vas a aprender”</p>
+        </div>
+        <div class="top-progress">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" [style.width.%]="progressPercent"></div>
+          </div>
+          <span class="progress-label">{{ progressPercent }}%</span>
+        </div>
+      </header>
+
+      <!-- Camino de Investigación -->
+      <section class="card road-card">
+        <div class="card-dark-banner">TU ANTEPROYECTO</div>
+        <h2 class="section-title">CAMINO DE INVESTIGACIÓN</h2>
+
+        <div class="roadmap">
+          <div
+            class="node-item"
+            *ngFor="let m of missions; let i = index"
+            [class.completed]="isDone(m.id)"
+            [class.active]="isNext(i)"
+            (click)="openMission(m)"
+          >
+            <span class="node-status-tag">{{ isDone(m.id) ? 'VICTORY' : '' }}</span>
+            <div class="node-circle">{{ getNodeIcon(i) }}</div>
+            <span class="node-title">{{ m.shortTitle }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Barra inferior de dominio -->
+      <section class="card bottom-wave-card">
+        <div class="wave-bar-wrapper">
+          <div class="wave-fill" [style.width.%]="progressPercent"></div>
+        </div>
+        <span class="wave-percent">{{ progressPercent }}%</span>
+      </section>
+    </main>
+
+    <!-- Panel Lateral Derecho -->
+    <aside class="sidebar">
+      <section class="card profile-card">
+        <div class="card-dark-banner">RECOMPENSAS Y PERFIL</div>
+        <div class="user-info">
+          <div class="avatar">👤</div>
+          <div>
+            <h3>{{ username }}</h3>
+            <small>Estudiante PIS I</small>
+          </div>
+          <button class="btn-switch-user" type="button" (click)="logout()">Cerrar sesión</button>
+        </div>
+
+        <ul class="stats-list">
+          <li>
+            <span class="badge-icon yellow">★</span>
+            <div>
+              <strong>Puntos: <span>{{ totalXp }}</span> XP</strong>
+              <small>Yellow Neon</small>
+            </div>
+          </li>
+          <li>
+            <span class="badge-icon purple">♛</span>
+            <div>
+              <strong>{{ levelTitle }}</strong>
+              <small>Purple Gamified</small>
+            </div>
+          </li>
+          <li>
+            <span class="badge-icon green">🏅</span>
+            <div>
+              <strong>Medallas: <span>{{ completedIds.length }}</span> / {{ missions.length }}</strong>
+              <small>Verde Victoria</small>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card missions-card">
+        <div class="card-dark-banner">MISIONES ACTIVAS</div>
+        <div class="missions-list">
+          <button
+            class="mission-btn"
+            *ngFor="let m of missions"
+            [class.done]="isDone(m.id)"
+            (click)="openMission(m)"
+          >
+            <div class="mission-btn-header">
+              <span>{{ m.missionName }}</span>
+              <span>{{ isDone(m.id) ? '✅' : '(' + m.xp + ' XP)' }}</span>
+            </div>
+            <div class="mini-bar"><div class="mini-bar-fill"></div></div>
+          </button>
+        </div>
+        <button class="btn-reset" type="button" (click)="resetDemo()">Reiniciar Progreso</button>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Modal Interactivo de Misión -->
+  <div class="modal-overlay show" *ngIf="selectedMission">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="xp-tag">+{{ selectedMission.xp }} XP</span>
+        <button class="close-modal" type="button" (click)="closeModal()">✕</button>
+      </div>
+      <small class="unit-badge">{{ selectedMission.unit }}</small>
+      <h3>{{ selectedMission.shortTitle }}: {{ selectedMission.missionName }}</h3>
+      <p class="modal-question">{{ selectedMission.question }}</p>
+      <div class="options-container">
+        <button
+          class="option-btn"
+          *ngFor="let opt of selectedMission.options; let idx = index"
+          (click)="checkAnswer(idx)"
+        >
+          {{ opt }}
+        </button>
+      </div>
+      <p class="feedback-msg" [style.color]="feedbackSuccess ? '#00b894' : '#ff7675'">
+        {{ modalFeedback }}
+      </p>
+    </div>
+  </div>
+</div>

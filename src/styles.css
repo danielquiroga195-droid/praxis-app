@@ -1,1 +1,40 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --bg-cream: #fbecd3;
+  --card-bg: #fdf7e7;
+  --carbon: #1a1a1a;
+  --yellow-neon: #ffc700;
+  --purple-gamified: #6c5ce7;
+  --green-victory: #00b894;
+  --coral-alert: #ff7675;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--carbon);
+  min-height: 100vh;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 2.5px solid var(--carbon);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 4px 4px 0px var(--carbon);
+}
+
+.card-dark-banner {
+  background: var(--carbon);
+  color: #fff;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  padding: 8px 12px;
+}
